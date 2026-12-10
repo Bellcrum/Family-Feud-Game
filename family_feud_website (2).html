@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Feud - Classroom Edition</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#fff;background:#071b3b}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:radial-gradient(circle at top,#174c91,#06152f 70%);min-height:100vh}
+main{max-width:850px;margin:auto}.hero,.panel,.team{border:1px solid #6596dc;border-radius:14px;background:#123b79;padding:16px;margin:12px 0}
+.hero{text-align:center;background:linear-gradient(135deg,#092451,#1760ae)}
+.kicker{color:#ffcf48;font-size:12px;letter-spacing:4px;font-weight:bold}.hero h1{font-size:clamp(30px,7vw,52px);margin:8px 0}.muted{color:#c5d7ef}.gold{color:#ffcf48}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+.team.active{border:2px solid #ffcf48}.team input{background:transparent;color:white;border:0;font-size:19px;font-weight:bold;width:100%}
+.score{font-size:34px;font-weight:900;color:#ffcf48;margin-top:8px}
+button{cursor:pointer;border-radius:9px;border:1px solid #6596dc;padding:11px 13px;font-weight:bold;background:#2059a5;color:white}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}
+.answer{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#174b91;min-height:48px}
+.answer.revealed{background:#f0b934;color:#172b4d;border-color:#ffe18a}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.strikes{font-size:27px;color:#ff6262;font-weight:900;letter-spacing:7px}
+.status{margin-top:12px;min-height:24px;color:#d9e8ff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;color:#c5d7ef;font-size:13px}
+kbd{border:1px solid #8ba9d0;border-radius:4px;padding:2px 5px;color:white}
+input[type=number]{display:block;width:100%;padding:9px;border-radius:7px;border:0;margin-top:6px;color:#14294a}
+.finalq{display:grid;gap:12px}
+.hidden{display:none!important}
+@media(max-width:560px){body{padding:10px}.answers{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="kicker">THE CLASSIC GAME SHOW</div><h1>FAMILY FEUD</h1><div class="muted">SURVEY SAYS... LET'S PLAY!</div></header>
+<div class="row" style="align-items:center;justify-content:space-between"><strong id="roundLabel">ROUND 1 OF 10</strong><button id="soundBtn">🔊 Sound ON</button></div>
+<div class="row">
+<section class="team active" id="team0"><small class="muted">TEAM 1</small><input id="name0" value="TEAM BLUE" aria-label="Team 1 name"><div class="score" id="score0">0</div><small class="muted">POINTS</small></section>
+<section class="team" id="team1"><small class="muted">TEAM 2</small><input id="name1" value="TEAM RED" aria-label="Team 2 name"><div class="score" id="score1">0</div><small class="muted">POINTS</small></section>
+</div>
+<section class="panel" style="text-align:center"><small class="muted">CURRENT QUESTION</small><h2 id="question">Loading...</h2><div class="muted">ROUND BANK</div><strong class="gold" style="font-size:25px" id="bank">0</strong></section>
+<section class="panel"><strong>ANSWER BOARD</strong><p class="muted" style="font-size:13px">Click an answer or press keys 1–6 to reveal.</p><div class="answers" id="answers"></div></section>
+<section class="panel"><strong>STRIKES</strong><div class="strikes" id="strikes">☆☆☆</div><small class="muted">Three strikes give the other team a chance to steal.</small></section>
+<section class="panel"><strong>GAME CONTROLS</strong><div class="controls" style="margin-top:10px">
+<button id="strikeBtn">✕ Strike (X)</button><button id="stealBtn">⚡ Steal (S)</button><button id="nextBtn">Next Round (N) →</button><button id="switchBtn">Switch Team (T)</button><button id="awardBtn">Award Bank</button><button id="resetRoundBtn">Reset Round (R)</button>
+</div><div class="status" id="status" aria-live="polite">Team Blue starts. Reveal an answer!</div></section>
+<section class="panel"><strong>KEYBOARD SHORTCUTS</strong><div class="keys" style="margin-top:10px"><div><kbd>1–6</kbd> Reveal answer</div><div><kbd>X</kbd> Add strike</div><div><kbd>S</kbd> Steal bank</div><div><kbd>T</kbd> Switch team</div><div><kbd>N</kbd> Next round</div><div><kbd>R</kbd> Reset round</div></div></section>
+<section class="panel hidden" id="finalPanel"><h2 class="gold" style="text-align:center">🏆 FAST MONEY FINALE</h2><p class="muted">Enter the points awarded by your own survey for each answer. The host chooses which team receives the total.</p><div class="finalq" id="finalQuestions"></div><button id="finalAward" style="width:100%;margin-top:14px">Add Fast Money Points</button><div class="status" id="finalStatus"></div></section>
+<div class="row"><button id="showAll">Reveal All Answers</button><button id="startOver">↻ Restart Game</button></div>
+<p class="muted" style="font-size:12px;text-align:center">Classroom Edition • Sample survey questions and points</p>
+</main>
+<script>
+const data=[
+["Name something people do immediately after waking up.",[["Check their phone",35],["Brush their teeth",22],["Use the bathroom",17],["Take a shower",13],["Eat breakfast",8],["Make the bed",5]]],
+["Name a food commonly eaten for breakfast.",[["Eggs",30],["Bread",24],["Rice",18],["Pancakes",12],["Cereal",10],["Oatmeal",6]]],
+["Name something you bring to school.",[["Bag",32],["Notebook",22],["Pen",18],["Water bottle",12],["Lunch",10],["Phone",6]]],
+["Name an activity people enjoy during weekends.",[["Sleeping",27],["Watching TV",22],["Going out",19],["Playing games",14],["Shopping",11],["Reading",7]]],
+["Name something found in a kitchen.",[["Refrigerator",27],["Stove",23],["Plates",18],["Spoons",13],["Rice cooker",11],["Blender",8]]],
+["Name an animal people commonly keep as a pet.",[["Dog",36],["Cat",32],["Fish",13],["Bird",10],["Rabbit",6],["Hamster",3]]],
+["Name something people do when it rains.",[["Use an umbrella",32],["Stay indoors",25],["Wear a raincoat",16],["Sleep",12],["Watch movies",9],["Drink something warm",6]]],
+["Name something you might find at a birthday party.",[["Cake",34],["Balloons",21],["Food",17],["Gifts",13],["Music",9],["Games",6]]],
+["Name a popular way to travel.",[["Car",30],["Bus",25],["Motorcycle",18],["Train",12],["Airplane",9],["Bicycle",6]]],
+["Name something people do before going to sleep.",[["Brush teeth",28],["Use their phone",25],["Pray",16],["Set an alarm",13],["Wash face",11],["Read",7]]]
+];
+const $=id=>document.getElementById(id);
+let round=0,scores=[0,0],team=0,strikes=0,bank=0,steal=false,done=false,sound=true,shown=new Set(),finalDone=false,audio;
+function beep(freq=550,duration=.12){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function status(s){$("status").textContent=s}
+function render(){
+ $("roundLabel").textContent=`ROUND ${round+1} OF 10`;
+ $("question").textContent=data[round][0];$("bank").textContent=bank;
+ $("score0").textContent=scores[0];$("score1").textContent=scores[1];
+ $("team0").classList.toggle("active",team===0);$("team1").classList.toggle("active",team===1);
+ $("strikes").textContent="✕".repeat(strikes)+"☆".repeat(3-strikes);
+ $("answers").innerHTML=data[round][1].map(([a,p],i)=>`<button class="answer ${shown.has(i)?"revealed":""}" data-i="${i}" ${shown.has(i)||done?"disabled":""}><span>${shown.has(i)?a:"ANSWER "+(i+1)}</span><b>${shown.has(i)?p:"?"}</b></button>`).join("");
+ document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>reveal(+b.dataset.i)));
+ $("strikeBtn").disabled=done||steal;$("stealBtn").disabled=!steal||done;$("awardBtn").disabled=done||bank===0;
+}
+function reveal(i){if(done||shown.has(i))return;shown.add(i);bank+=data[round][1][i][1];beep(760);if(shown.size===6){scores[team]+=bank;done=true;status(`${$("name"+team).value} found all answers and earns ${bank} points!`);beep(900,.3)}else status(`${data[round][1][i][0]} revealed! +${data[round][1][i][1]} points in the bank.`);render()}
+function strike(){if(done||steal)return;strikes++;beep(190,.2);if(strikes===3){steal=true;team=1-team;status(`Three strikes! ${$("name"+team).value} gets one chance to steal ${bank} points.`)}else status(`Strike ${strikes}!`);render()}
+function stealBank(){if(!steal||done)return;let v=prompt("Did the stealing team give a correct answer? Type YES or NO.");if(v===null)return;if(/^yes$/i.test(v.trim())){scores[team]+=bank;status(`${$("name"+team).value} steals ${bank} points!`)}else if(/^no$/i.test(v.trim())){scores[1-team]+=bank;status(`Wrong answer! ${$("name"+(1-team)).value} receives ${bank} points.`)}else{status("Please enter YES or NO.");return}done=true;render();beep(900,.3)}
+function award(){if(done||!bank)return;scores[team]+=bank;done=true;render();status(`${$("name"+team).value} receives ${bank} points!`);beep(850,.25)}
+function reset(){strikes=0;bank=0;steal=false;done=false;shown=new Set();render();status("Round reset.")}
+function next(){if(round===9){$("finalPanel").classList.remove("hidden");$("finalPanel").scrollIntoView({behavior:"smooth"});status("All ten rounds complete! Play Fast Money below.");return}round++;team=0;reset();status("New round! Team 1 starts.")}
+function restart(){if(!confirm("Restart the whole game and clear both scores?"))return;round=0;scores=[0,0];team=0;finalDone=false;$("finalPanel").classList.add("hidden");$("finalStatus").textContent="";reset();status("New game started!")}
+$("strikeBtn").onclick=strike;$("stealBtn").onclick=stealBank;$("awardBtn").onclick=award;$("nextBtn").onclick=next;$("switchBtn").onclick=()=>{if(!steal&&!done){team=1-team;render();status("Turn changed.")}};$("resetRoundBtn").onclick=reset;$("startOver").onclick=restart;
+$("showAll").onclick=()=>{data[round][1].forEach((_,i)=>reveal(i))};
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 Sound ON":"🔇 Sound OFF";if(sound)beep()};
+$("finalQuestions").innerHTML=["Name a food people eat at a celebration.","Name something you use to clean your house.","Name something you see at the beach.","Name a subject students study in school.","Name something people do on a holiday."].map((q,i)=>`<label>${i+1}. ${q}<input type="number" min="0" placeholder="Enter survey points" data-final="${i}"></label>`).join("");
+$("finalAward").onclick=()=>{if(finalDone)return;let fields=[...document.querySelectorAll("[data-final]")];if(fields.some(x=>x.value.trim()===""||Number(x.value)<0)){ $("finalStatus").textContent="Enter a non-negative score for all five answers.";return}let total=fields.reduce((s,x)=>s+Number(x.value),0);let winner=Number(prompt("Which team won Fast Money? Enter 1 or 2."));if(![1,2].includes(winner))return; scores[winner-1]+=total;finalDone=true;render();$("finalStatus").textContent=`${$("name"+(winner-1)).value} receives ${total} Fast Money points!`;status(`Final score: ${$("name0").value} ${scores[0]} – ${$("name1").value} ${scores[1]}. ${scores[0]===scores[1]?"It's a tie!":$("name"+(scores[0]>scores[1]?0:1)).value+" wins!"}`);beep(1000,.4)};
+document.addEventListener("keydown",e=>{if(["INPUT"].includes(document.activeElement?.tagName))return;let k=e.key.toLowerCase();if(k>="1"&&k<="6")reveal(+k-1);else if(k==="x")strike();else if(k==="s")stealBank();else if(k==="t")$("switchBtn").click();else if(k==="n")next();else if(k==="r")reset()});
+render();status("Team Blue starts. Click an answer or press 1–6.");
+</script>
+</body>
+</html>
